@@ -8,6 +8,8 @@ public class FilmrowApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(FilmrowApplication.class, args);
+
+		
 	}
 
 }
