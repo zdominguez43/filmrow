@@ -22,7 +22,16 @@ public class MovieService {
     }
 
     public Movie createMovie(Movie movie) {
+        if (movie.getTitle() == null || movie.getTitle().isBlank()) {
+            throw new IllegalArgumentException("Movie title cannot be null or blank");
+        }
+        
+        if (movie.getDurationMinutes() <= 0) {
+            throw new IllegalArgumentException("Movie duration must be greater than zero");
+        } 
+        
         return movieRepository.save(movie);
     }
-
 }
+
+
