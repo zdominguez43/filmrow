@@ -2,6 +2,7 @@ package com.zoedo.filmrow.movie;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
+import jakarta.transaction.Transactional;
 
 @Service
 public class MovieService {
@@ -21,6 +22,7 @@ public class MovieService {
                 .orElseThrow(() -> new MovieNotFoundException(id));
     }
 
+    @Transactional
     public Movie createMovie(Movie movie) {
         if (movie.getTitle() == null || movie.getTitle().isBlank()) {
             throw new IllegalArgumentException("Movie title cannot be null or blank");

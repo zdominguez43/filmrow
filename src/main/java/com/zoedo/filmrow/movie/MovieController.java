@@ -1,11 +1,18 @@
 package com.zoedo.filmrow.movie;
 
 import org.springframework.web.bind.annotation.RestController;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import java.util.List;
+import org.springframework.web.bind.annotation.PostMapping;
 
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
+import java.net.URI;
+
+import java.util.List;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/movies")
@@ -29,5 +36,12 @@ public class MovieController {
         return movies.stream()
             .map(MovieResponse::from)
             .toList();
+    }
+
+    @PostMapping
+    public ResponseEntity<MovieResponse> createMovie(@Valid @RequestBody CreateMovieRequest request) {
+        Movie saved = movieService.createMovie(request.toMovie());
+        URI location = URI.create("/movies/" + saved.getMovieId());
+        return ResponseEntity.created(location).body(MovieResponse.from(saved));
     }
 }
