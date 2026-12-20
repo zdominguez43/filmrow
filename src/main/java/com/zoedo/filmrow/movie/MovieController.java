@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -52,5 +52,10 @@ public class MovieController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMovie(@PathVariable Long id) {
         movieService.deleteMovie(id);
+    }
+
+    @PutMapping("/{id}")
+    public MovieResponse updateMovie(@PathVariable Long id, @Valid @RequestBody CreateMovieRequest request) {
+        return MovieResponse.from(movieService.updateMovie(id,request.toMovie()));
     }
 }

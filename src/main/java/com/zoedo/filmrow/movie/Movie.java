@@ -63,6 +63,16 @@ public class Movie {
         this.createdAt = Instant.now();
     }
 
+    public void updateMovie(String title, String description, String genres, Integer durationMinutes, String posterPath, LocalDate releaseDate, String ageRating) {
+        this.title = title;
+        this.description = description;
+        this.genres = genres;
+        this.durationMinutes = durationMinutes;
+        this.posterPath = posterPath;
+        this.releaseDate = releaseDate;
+        this.ageRating = (ageRating == null || ageRating.isBlank()) ? "UNRATED" : ageRating;
+    }
+
     public Long getMovieId() { return movieId; }
 
     public Long getTmdbId() { return tmdbId; }
