@@ -4,8 +4,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.ResponseEntity;
 
-import java.lang.reflect.Method;
-
 import org.springframework.http.HttpStatus;
 import com.zoedo.filmrow.movie.MovieNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
