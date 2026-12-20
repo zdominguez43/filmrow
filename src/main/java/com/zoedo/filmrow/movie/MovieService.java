@@ -2,7 +2,7 @@ package com.zoedo.filmrow.movie;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MovieService {
@@ -33,6 +33,11 @@ public class MovieService {
         } 
         
         return movieRepository.save(movie);
+    }
+
+    @Transactional
+    public void deleteMovie(Long id) {
+        movieRepository.delete(getMovie(id));
     }
 }
 
