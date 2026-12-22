@@ -18,5 +18,16 @@ public record CreateMovieRequest(
     LocalDate releaseDate,
     @Pattern(regexp = "G|PG|PG-13|R|NC-17|UNRATED") String ageRating
 ) {
-    
+    public Movie toMovie() {
+        return new Movie(
+            tmdbId,
+            title,
+            description,
+            genres,
+            durationMinutes,
+            posterPath,
+            releaseDate,
+            ageRating
+        );
+    }
 }
