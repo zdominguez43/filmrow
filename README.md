@@ -41,8 +41,11 @@ Seats are permanently assigned to an auditorium, but their availability is deter
 
 ## Tests
 
-Run the service unit tests:
+Run movie service unit tests:
 `./mvnw test -Dtest=MovieServiceTest`
 
-Run all tests (also runs startup test, which requires database to be running)
+Run movie controller tests:
+`./mvnw test -Dtest=MovieControllerTest`
+
+Run all tests
 `./mvnw test` 
