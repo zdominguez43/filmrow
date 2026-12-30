@@ -56,4 +56,13 @@ public class MovieControllerTest {
             .andExpect(jsonPath("$[0].title").value("Whiplash"))
             .andExpect(jsonPath("$[1].title").value("Inception"));
     }
+
+    @Test
+    void getAllMovies_whenNoneExist_returns200andEmptyList() throws Exception {
+        when(movieService.getAllMovies()).thenReturn(List.of());
+
+        mockMvc.perform(get("/movies"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
