@@ -169,4 +169,22 @@ public class MovieControllerTest {
         assertEquals(155, captor.getValue().getDurationMinutes());
         assertEquals("PG-13", captor.getValue().getAgeRating());
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"durationMinutes\":155}",
+        "{\"title\":\"\",\"durationMinutes\":155}",
+        "{\"title\":\"Dune\"}",
+        "{\"title\":\"Dune\",\"durationMinutes\":0}",
+        "{\"title\":\"Dune\",\"durationMinutes\":155,\"ageRating\":\"XYZ\"}"
+    })
+    void updateMovie_whenRequestIsInvalid_returns400(String json) throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.put("/movies/{id}", 1L)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        
+        verify(movieService, never()).updateMovie(any(Long.class), any(Movie.class));
+    }
 }
