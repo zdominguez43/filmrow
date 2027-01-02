@@ -5,12 +5,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.mockito.Mockito.when;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.verify;
 import java.util.List;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
+import static org.mockito.ArgumentMatchers.any;
+import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @WebMvcTest(MovieController.class)
 public class MovieControllerTest {
@@ -65,4 +73,30 @@ public class MovieControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void createMovie_whenRequestIsValid_returns201andJson() throws Exception {
+        Movie saved = new Movie(null, "Dune", null, "Sci-Fi", 155, null, null, "PG-13");
+        ReflectionTestUtils.setField(saved, "movieId", 1L);
+        when(movieService.createMovie(any(Movie.class))).thenReturn(saved);
+
+        mockMvc.perform(post("/movies")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"title\":\"Dune\",\"genres\":\"Sci-Fi\",\"durationMinutes\":155,\"ageRating\":\"PG-13\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/movies/1"))
+                .andExpect(jsonPath("$.movieId").value(1))
+                .andExpect(jsonPath("$.title").value("Dune"))
+                .andExpect(jsonPath("$.genres").value("Sci-Fi"))
+                .andExpect(jsonPath("$.durationMinutes").value(155))
+                .andExpect(jsonPath("$.ageRating").value("PG-13"));
+
+        ArgumentCaptor<Movie> captor = ArgumentCaptor.forClass(Movie.class);
+        verify(movieService).createMovie(captor.capture());
+        assertEquals("Dune", captor.getValue().getTitle());
+        assertEquals("Sci-Fi", captor.getValue().getGenres());
+        assertEquals(155, captor.getValue().getDurationMinutes());
+        assertEquals("PG-13", captor.getValue().getAgeRating());
+    }
+
 }
