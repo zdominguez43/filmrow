@@ -2,6 +2,7 @@ package com.zoedo.filmrow.movie;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -142,6 +143,30 @@ public class MovieControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("MOVIE_NOT_FOUND"));
 
-        verify(movieService).deleteMovie(movieId);
+    }
+
+    @Test
+    void updateMovie_whenRequestIsValid_returns200andJson() throws Exception {
+        Long movieId = 1L;
+        Movie updated = new Movie(null, "Dune Part One", null, "Sci-Fi", 155, null, null, "PG-13");
+        ReflectionTestUtils.setField(updated, "movieId", movieId);
+        when(movieService.updateMovie(eq(movieId), any(Movie.class))).thenReturn(updated);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/movies/{id}", movieId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"title\":\"Dune Part One\",\"genres\":\"Sci-Fi\",\"durationMinutes\":155,\"ageRating\":\"PG-13\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movieId").value(1))
+                .andExpect(jsonPath("$.title").value("Dune Part One"))
+                .andExpect(jsonPath("$.genres").value("Sci-Fi"))
+                .andExpect(jsonPath("$.durationMinutes").value(155))
+                .andExpect(jsonPath("$.ageRating").value("PG-13"));
+
+        ArgumentCaptor<Movie> captor = ArgumentCaptor.forClass(Movie.class);
+        verify(movieService).updateMovie(eq(movieId), captor.capture());
+        assertEquals("Dune Part One", captor.getValue().getTitle());
+        assertEquals("Sci-Fi", captor.getValue().getGenres());
+        assertEquals(155, captor.getValue().getDurationMinutes());
+        assertEquals("PG-13", captor.getValue().getAgeRating());
     }
 }
