@@ -187,4 +187,16 @@ public class MovieControllerTest {
         
         verify(movieService, never()).updateMovie(any(Long.class), any(Movie.class));
     }
+
+    @Test
+    void updateMovie_whenMissing_returns404andErrorJson() throws Exception {
+        Long movieId = 99L;
+        doThrow(new MovieNotFoundException(movieId)).when(movieService).updateMovie(eq(movieId), any(Movie.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/movies/{id}", movieId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"title\":\"Dune Part One\",\"genres\":\"Sci-Fi\",\"durationMinutes\":155,\"ageRating\":\"PG-13\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("MOVIE_NOT_FOUND"));
+    }
 }
