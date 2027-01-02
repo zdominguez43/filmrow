@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+
 @WebMvcTest(MovieController.class)
 public class MovieControllerTest {
     
@@ -114,8 +115,11 @@ public class MovieControllerTest {
         mockMvc.perform(post("/movies")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         
         verify(movieService, never()).createMovie(any(Movie.class));
     }
+
+
 }
