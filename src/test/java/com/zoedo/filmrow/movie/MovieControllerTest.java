@@ -2,6 +2,7 @@ package com.zoedo.filmrow.movie;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -128,6 +129,18 @@ public class MovieControllerTest {
 
         mockMvc.perform(MockMvcRequestBuilders.delete("/movies/{id}", movieId))
                 .andExpect(status().isNoContent());
+
+        verify(movieService).deleteMovie(movieId);
+    }
+
+    @Test
+    void deleteMovie_whenMissing_returns404andErrorJson() throws Exception {
+        Long movieId = 99L;
+        doThrow(new MovieNotFoundException(movieId)).when(movieService).deleteMovie(movieId);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/movies/{id}", movieId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("MOVIE_NOT_FOUND"));
 
         verify(movieService).deleteMovie(movieId);
     }
