@@ -2,6 +2,7 @@ package com.zoedo.filmrow.movie;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -20,7 +23,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
-
 @WebMvcTest(MovieController.class)
 public class MovieControllerTest {
     
@@ -100,4 +102,20 @@ public class MovieControllerTest {
         assertEquals("PG-13", captor.getValue().getAgeRating());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"durationMinutes\":155}",
+        "{\"title\":\"\",\"durationMinutes\":155}",
+        "{\"title\":\"Dune\"}",
+        "{\"title\":\"Dune\",\"durationMinutes\":0}",
+        "{\"title\":\"Dune\",\"durationMinutes\":155,\"ageRating\":\"XYZ\"}"
+    })
+    void createMovie_whenRequestIsInvalid_returns400(String json) throws Exception {
+        mockMvc.perform(post("/movies")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json))
+                .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).createMovie(any(Movie.class));
+    }
 }
